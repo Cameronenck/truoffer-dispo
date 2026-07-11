@@ -56,7 +56,7 @@ function parseRow(row, index) {
 }
 
 export async function fetchProperties() {
-  if (!SHEET_ID) {
+  if (!SHEET_ID || SHEET_ID === 'PLACEHOLDER') {
     console.warn('VITE_GOOGLE_SHEET_ID not set — using demo data')
     return DEMO_PROPERTIES
   }
