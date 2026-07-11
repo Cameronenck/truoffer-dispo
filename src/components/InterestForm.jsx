@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
-export default function InterestForm({ property, onClose }) {
+export default function InterestForm({ property }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
     company: '',
+    proofOfFunds: 'Yes',
     message: '',
   })
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
@@ -20,6 +21,7 @@ export default function InterestForm({ property, onClose }) {
 
     const payload = {
       ...form,
+      message: [form.message, `Proof of funds: ${form.proofOfFunds}`].filter(Boolean).join(' — '),
       property: property?.address || 'Unknown Property',
       propertyId: property?.id || '',
       city: property?.city || '',
@@ -27,6 +29,8 @@ export default function InterestForm({ property, onClose }) {
       askingPrice: property?.askingPrice || '',
       timestamp: new Date().toISOString(),
     }
+
+    console.log('Buyer inquiry:', payload)
 
     try {
       const res = await fetch('/.netlify/functions/submit-interest', {
@@ -48,162 +52,67 @@ export default function InterestForm({ property, onClose }) {
     }
   }
 
+  if (status === 'success') {
+    return (
+      <div className="rounded-card border border-subtle bg-surface p-8 text-center">
+        <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-sage/10">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-sage-dark" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+        </span>
+        <p className="text-[16px] font-semibold text-ink">Thanks — we'll be in touch within 24 hours.</p>
+        <p className="mt-1.5 text-sm text-muted">Deals move fast. Keep your proof of funds handy.</p>
+      </div>
+    )
+  }
+
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50"
-        onClick={onClose}
-      />
+    <form onSubmit={handleSubmit} className="rounded-card border border-subtle bg-surface p-6 sm:p-7">
+      <h2 className="text-[19px] font-semibold tracking-tight text-ink">I'm interested</h2>
+      <p className="mb-5 mt-1 text-sm text-muted">
+        Re: <span className="font-medium text-ink">{property?.address}</span>
+      </p>
 
-      {/* Modal */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-        <div className="bg-dark-800 rounded-2xl border border-dark-700 w-full max-w-lg pointer-events-auto max-h-[90vh] overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-start justify-between p-6 border-b border-dark-700">
-            <div>
-              <h2 className="text-xl font-bold text-white">I'm Interested</h2>
-              {property && (
-                <p className="text-gray-400 text-sm mt-1">
-                  {property.address}, {property.city}, {property.state}
-                </p>
-              )}
-            </div>
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-white transition-colors p-1 ml-4"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+      <div className="space-y-4">
+        <div>
+          <label className="field-label" htmlFor="if-name">Full name *</label>
+          <input id="if-name" className="field" required value={form.name} onChange={e => update('name', e.target.value)} autoComplete="name" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="field-label" htmlFor="if-email">Email *</label>
+            <input id="if-email" type="email" className="field" required value={form.email} onChange={e => update('email', e.target.value)} autoComplete="email" />
           </div>
-
-          {/* Success state */}
-          {status === 'success' ? (
-            <div className="p-8 text-center">
-              <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-8 h-8 text-green-400">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">You're on the list.</h3>
-              <p className="text-gray-400 mb-6">
-                We got your info. Expect a call or email within 24 hours with full deal details.
-              </p>
-              <button
-                onClick={onClose}
-                className="px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-semibold transition-colors"
-              >
-                Close
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              {/* Name + Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1.5">Name <span className="text-red-400">*</span></label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={e => update('name', e.target.value)}
-                    placeholder="John Smith"
-                    className="w-full bg-dark-700 border border-dark-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-teal-500 placeholder-gray-600"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1.5">Phone <span className="text-red-400">*</span></label>
-                  <input
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={e => update('phone', e.target.value)}
-                    placeholder="(309) 555-0100"
-                    className="w-full bg-dark-700 border border-dark-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-teal-500 placeholder-gray-600"
-                  />
-                </div>
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Email <span className="text-red-400">*</span></label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={e => update('email', e.target.value)}
-                  placeholder="john@email.com"
-                  className="w-full bg-dark-700 border border-dark-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-teal-500 placeholder-gray-600"
-                />
-              </div>
-
-              {/* Company */}
-              <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Company / Entity <span className="text-gray-600">(optional)</span></label>
-                <input
-                  type="text"
-                  value={form.company}
-                  onChange={e => update('company', e.target.value)}
-                  placeholder="ABC Investments LLC"
-                  className="w-full bg-dark-700 border border-dark-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-teal-500 placeholder-gray-600"
-                />
-              </div>
-
-              {/* Property (read-only) */}
-              <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Interested Property</label>
-                <input
-                  type="text"
-                  readOnly
-                  value={property ? `${property.address}, ${property.city}, ${property.state}` : ''}
-                  className="w-full bg-dark-900 border border-dark-600 text-gray-400 rounded-lg px-4 py-2.5 text-sm cursor-default"
-                />
-              </div>
-
-              {/* Message */}
-              <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Message <span className="text-gray-600">(optional)</span></label>
-                <textarea
-                  rows={3}
-                  value={form.message}
-                  onChange={e => update('message', e.target.value)}
-                  placeholder="Are you buying cash or financed? Any questions about the deal?"
-                  className="w-full bg-dark-700 border border-dark-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-teal-500 placeholder-gray-600 resize-none"
-                />
-              </div>
-
-              {/* Error */}
-              {status === 'error' && (
-                <div className="bg-red-900/20 border border-red-700 rounded-lg p-3 text-red-400 text-sm">
-                  {errorMsg}
-                </div>
-              )}
-
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={status === 'submitting'}
-                className="w-full py-3.5 bg-gradient-to-r from-teal-600 to-green-600 hover:from-teal-500 hover:to-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all"
-              >
-                {status === 'submitting' ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Submitting...
-                  </span>
-                ) : (
-                  'Send My Info'
-                )}
-              </button>
-
-              <p className="text-xs text-gray-600 text-center">
-                No commitment required. We respect your privacy.
-              </p>
-            </form>
-          )}
+          <div>
+            <label className="field-label" htmlFor="if-phone">Phone *</label>
+            <input id="if-phone" type="tel" className="field" required value={form.phone} onChange={e => update('phone', e.target.value)} autoComplete="tel" />
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="field-label" htmlFor="if-company">Company</label>
+            <input id="if-company" className="field" value={form.company} onChange={e => update('company', e.target.value)} autoComplete="organization" />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="if-pof">Proof of funds</label>
+            <select id="if-pof" className="field cursor-pointer" value={form.proofOfFunds} onChange={e => update('proofOfFunds', e.target.value)}>
+              <option>Yes</option>
+              <option>Not Yet</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="field-label" htmlFor="if-message">Message</label>
+          <textarea id="if-message" className="field resize-none" rows="3" value={form.message} onChange={e => update('message', e.target.value)} placeholder="Timeline, questions, or how you plan to close" />
         </div>
       </div>
-    </>
+
+      {status === 'error' && (
+        <p className="mt-4 text-sm text-[#b4552d]">{errorMsg}</p>
+      )}
+
+      <button type="submit" disabled={status === 'submitting'} className="btn-primary mt-5 w-full disabled:opacity-60">
+        {status === 'submitting' ? 'Sending…' : 'Send inquiry'}
+      </button>
+      <p className="mt-3 text-center text-[12px] text-muted">Cash buyers only. We reply to every serious inquiry.</p>
+    </form>
   )
 }

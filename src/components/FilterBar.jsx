@@ -1,83 +1,55 @@
-export default function FilterBar({ filters, onChange, markets, types }) {
+import { MARKETS, PROPERTY_TYPES } from '../lib/utils'
+
+function Select({ value, onChange, children, label }) {
+  return (
+    <label className="flex items-center gap-2">
+      <span className="hidden text-[12px] font-medium uppercase tracking-[0.08em] text-muted sm:inline">{label}</span>
+      <select
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className="h-11 cursor-pointer appearance-none rounded-btn border border-divider bg-surface px-3 pr-8 text-[13px] font-medium text-ink outline-none transition-colors focus:border-sage sm:h-9"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8580' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'right 10px center',
+        }}
+        aria-label={label}
+      >
+        {children}
+      </select>
+    </label>
+  )
+}
+
+export default function FilterBar({ filters, onChange }) {
   const update = (key, value) => onChange(prev => ({ ...prev, [key]: value }))
 
   return (
-    <div className="bg-dark-800 rounded-xl border border-dark-700 p-4 mb-8">
-      <div className="flex flex-wrap gap-3 items-end">
-        {/* Status */}
-        <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs text-gray-500 font-medium uppercase tracking-wide">Status</label>
-          <select
-            value={filters.status}
-            onChange={e => update('status', e.target.value)}
-            className="bg-dark-700 border border-dark-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
-          >
-            <option value="available">Available + Under Contract</option>
-            <option value="Available">Available Only</option>
-            <option value="Under Contract">Under Contract</option>
-            <option value="all">All (incl. Sold)</option>
-          </select>
-        </div>
+    <div className="flex flex-wrap items-center gap-3 border-y border-divider py-4">
+      <Select label="Market" value={filters.market} onChange={v => update('market', v)}>
+        <option value="all">All markets</option>
+        {MARKETS.map(m => <option key={m.label} value={m.label}>{m.label}</option>)}
+      </Select>
 
-        {/* Market */}
-        <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs text-gray-500 font-medium uppercase tracking-wide">Market</label>
-          <select
-            value={filters.market}
-            onChange={e => update('market', e.target.value)}
-            className="bg-dark-700 border border-dark-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
-          >
-            <option value="all">All Markets</option>
-            {markets.map(m => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
-        </div>
+      <Select label="Type" value={filters.type} onChange={v => update('type', v)}>
+        <option value="all">All types</option>
+        {PROPERTY_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+      </Select>
 
-        {/* Property Type */}
-        <div className="flex flex-col gap-1 min-w-[140px]">
-          <label className="text-xs text-gray-500 font-medium uppercase tracking-wide">Type</label>
-          <select
-            value={filters.type}
-            onChange={e => update('type', e.target.value)}
-            className="bg-dark-700 border border-dark-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
-          >
-            <option value="all">All Types</option>
-            {types.map(t => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </div>
+      <Select label="Status" value={filters.status} onChange={v => update('status', v)}>
+        <option value="active">Active deals</option>
+        <option value="Available">Available</option>
+        <option value="Under Contract">Under Contract</option>
+        <option value="Sold">Sold</option>
+        <option value="all">Everything</option>
+      </Select>
 
-        {/* Price range */}
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-gray-500 font-medium uppercase tracking-wide">Price Range</label>
-          <div className="flex gap-2 items-center">
-            <input
-              type="number"
-              placeholder="Min"
-              value={filters.minPrice}
-              onChange={e => update('minPrice', e.target.value)}
-              className="bg-dark-700 border border-dark-600 text-white rounded-lg px-3 py-2 text-sm w-24 focus:outline-none focus:border-teal-500 placeholder-gray-600"
-            />
-            <span className="text-gray-600">–</span>
-            <input
-              type="number"
-              placeholder="Max"
-              value={filters.maxPrice}
-              onChange={e => update('maxPrice', e.target.value)}
-              className="bg-dark-700 border border-dark-600 text-white rounded-lg px-3 py-2 text-sm w-24 focus:outline-none focus:border-teal-500 placeholder-gray-600"
-            />
-          </div>
-        </div>
-
-        {/* Clear */}
-        <button
-          onClick={() => onChange({ market: 'all', type: 'all', status: 'available', minPrice: '', maxPrice: '' })}
-          className="px-3 py-2 text-gray-400 hover:text-white text-sm transition-colors self-end"
-        >
-          Clear
-        </button>
+      <div className="ml-auto">
+        <Select label="Sort" value={filters.sort} onChange={v => update('sort', v)}>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </Select>
       </div>
     </div>
   )

@@ -3,13 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   body {
-    @apply bg-dark-900 text-white font-sans;
+    @apply bg-cream text-ink font-sans;
+  }
+  ::selection {
+    background: rgba(113, 156, 112, 0.25);
   }
 }
 
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-teal-400 to-green-400;
+@layer components {
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-eyebrow text-sage;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn bg-sage px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-sage-dark;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn border border-divider bg-transparent px-5 py-2.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-ink/30;
+  }
+  .field {
+    @apply w-full rounded-btn border border-divider bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 outline-none transition-colors focus:border-sage;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[12px] font-medium uppercase tracking-[0.08em] text-muted;
   }
 }

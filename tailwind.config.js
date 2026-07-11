@@ -1,31 +1,35 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        teal: {
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
+        cream: '#f2efeb',
+        surface: '#FFFFFF',
+        ink: '#2c2c2a',
+        muted: '#8a8580',
+        sage: {
+          DEFAULT: '#719c70',
+          dark: '#5d8a5c',
         },
-        green: {
-          400: '#4ade80',
-          500: '#22c55e',
-          600: '#16a34a',
-        },
-        dark: {
-          900: '#0f1117',
-          800: '#1a1d27',
-          700: '#252836',
-          600: '#2f3349',
-        },
+        amberwarm: '#d4a44a',
+      },
+      borderColor: {
+        subtle: 'rgba(0,0,0,0.06)',
+        divider: 'rgba(0,0,0,0.08)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      letterSpacing: {
+        eyebrow: '0.17em',
+      },
+      borderRadius: {
+        card: '10px',
+        btn: '6px',
+      },
+      maxWidth: {
+        site: '76rem',
       },
     },
   },

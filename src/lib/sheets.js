@@ -2,12 +2,13 @@
 // Uses the Sheets API v4 with a publishable API key (read-only)
 // Sheet must be shared "Anyone with the link can view"
 
+import { slugify } from './utils'
+
 const SHEET_ID = import.meta.env.VITE_GOOGLE_SHEET_ID
 const API_KEY = import.meta.env.VITE_GOOGLE_API_KEY
 const SHEET_NAME = 'TruOffer Dispo'
-const BUYERS_SHEET = 'Buyer Inquiries'
 
-// Column mapping (1-indexed, matches the sheet spec)
+// Column mapping (0-indexed, matches the sheet spec)
 const COLS = {
   address: 0,
   city: 1,
@@ -33,10 +34,12 @@ function parseRow(row, index) {
   const address = get(COLS.address)
   if (!address) return null
 
+  const city = get(COLS.city)
   return {
     id: `property-${index}`,
+    slug: slugify(`${address}-${city}`),
     address,
-    city: get(COLS.city),
+    city,
     state: get(COLS.state),
     zip: get(COLS.zip),
     askingPrice: get(COLS.askingPrice).replace(/[$,]/g, ''),
@@ -79,9 +82,11 @@ export async function fetchProperties() {
     .filter(Boolean)
 }
 
-// Demo properties for design preview
+// Demo properties for design preview (shown until the sheet is connected)
+const demo = (p) => ({ ...p, slug: slugify(`${p.address}-${p.city}`) })
+
 export const DEMO_PROPERTIES = [
-  {
+  demo({
     id: 'demo-1',
     address: '4821 N Knoxville Ave',
     city: 'Peoria',
@@ -97,11 +102,11 @@ export const DEMO_PROPERTIES = [
     yearBuilt: '1962',
     dealType: 'Wholesale',
     status: 'Available',
-    photoUrl: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&q=80',
+    photoUrl: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&q=80',
     description: 'Solid brick ranch in established neighborhood. Needs full cosmetic renovation — kitchen, baths, flooring, paint. Foundation is solid. ARV based on 3 comps within 0.5mi sold in last 90 days at $140K–$155K. Tenant-occupied, 30-day close minimum.',
     dateAdded: '2026-07-08',
-  },
-  {
+  }),
+  demo({
     id: 'demo-2',
     address: '1814 S 6th St',
     city: 'Springfield',
@@ -117,11 +122,11 @@ export const DEMO_PROPERTIES = [
     yearBuilt: '1948',
     dealType: 'Wholesale',
     status: 'Under Contract',
-    photoUrl: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80',
+    photoUrl: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=1200&q=80',
     description: 'Two-story on quiet street, 4 bed/2 bath. Needs roof, HVAC, full interior renovation. Good bones. Perfect BRRRR candidate — rental comps at $1,100–$1,200/mo. Currently vacant, easy access for inspections.',
     dateAdded: '2026-07-03',
-  },
-  {
+  }),
+  demo({
     id: 'demo-3',
     address: '2740 N University St',
     city: 'Peoria',
@@ -137,8 +142,88 @@ export const DEMO_PROPERTIES = [
     yearBuilt: '1955',
     dealType: 'JV',
     status: 'Available',
-    photoUrl: 'https://images.unsplash.com/photo-1605146769289-440113cc3d00?w=800&q=80',
+    photoUrl: 'https://images.unsplash.com/photo-1605146769289-440113cc3d00?w=1200&q=80',
     description: '3-unit multifamily, all separate utilities. Two units currently rented at $750/mo each, one vacant. After renovation, projected rents $900–$1,000/unit. Cap rate post-reno ~8.5%. JV preferred — bring capital, we bring the deal and project management.',
     dateAdded: '2026-07-10',
-  },
+  }),
+  demo({
+    id: 'demo-4',
+    address: '3312 Delor St',
+    city: 'St. Louis',
+    state: 'MO',
+    zip: '63111',
+    askingPrice: '72000',
+    arv: '138000',
+    repairEstimate: '28000',
+    propertyType: 'SFR',
+    beds: '2',
+    baths: '1',
+    sqft: '1,120',
+    yearBuilt: '1927',
+    dealType: 'Wholesale',
+    status: 'Available',
+    photoUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80',
+    description: 'Classic South City brick bungalow in Dutchtown. Mechanicals updated 2019 — needs kitchen, bath, and cosmetics only. Comps on the block at $130K–$145K. Clear title, vacant, lockbox on site.',
+    dateAdded: '2026-07-09',
+  }),
+  demo({
+    id: 'demo-5',
+    address: '4407 Chouteau Ave',
+    city: 'Kansas City',
+    state: 'MO',
+    zip: '64123',
+    askingPrice: '61000',
+    arv: '125000',
+    repairEstimate: '32000',
+    propertyType: 'SFR',
+    beds: '3',
+    baths: '1',
+    sqft: '1,240',
+    yearBuilt: '1938',
+    dealType: 'Wholesale',
+    status: 'Available',
+    photoUrl: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=1200&q=80',
+    description: 'Northeast KC single family with detached garage. Roof 5 years old. Needs full interior refresh — flooring, paint, kitchen. Strong rental pocket, section 8 comps at $1,150/mo. Close in 21 days.',
+    dateAdded: '2026-07-06',
+  }),
+  demo({
+    id: 'demo-6',
+    address: '11804 Union Ave',
+    city: 'Cleveland',
+    state: 'OH',
+    zip: '44105',
+    askingPrice: '38000',
+    arv: '85000',
+    repairEstimate: '25000',
+    propertyType: 'SFR',
+    beds: '3',
+    baths: '1.5',
+    sqft: '1,410',
+    yearBuilt: '1921',
+    dealType: 'Wholesale',
+    status: 'Sold',
+    photoUrl: 'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=1200&q=80',
+    description: 'Colonial in Union-Miles with newer furnace and hot water tank. Sold to a repeat buyer in 9 days. Join the buyer list to see deals like this one first.',
+    dateAdded: '2026-06-24',
+  }),
+  demo({
+    id: 'demo-7',
+    address: '0 Raines Rd (4.2 Acres)',
+    city: 'Memphis',
+    state: 'TN',
+    zip: '38109',
+    askingPrice: '45000',
+    arv: '95000',
+    repairEstimate: '0',
+    propertyType: 'Land',
+    beds: '',
+    baths: '',
+    sqft: '182,952',
+    yearBuilt: '',
+    dealType: 'Wholesale',
+    status: 'Available',
+    photoUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&q=80',
+    description: '4.2 acres zoned residential on Raines Rd. Utilities at the street, level topography, no floodplain. Developer interest active in the corridor — two subdivisions platted within a mile in the last 18 months.',
+    dateAdded: '2026-07-07',
+  }),
 ]
